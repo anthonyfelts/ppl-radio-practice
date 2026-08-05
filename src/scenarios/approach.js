@@ -152,6 +152,7 @@ export function frequencyChangeReadback(rng, airport, callsign) {
         id: 'facility',
         label: 'The facility you are switching to',
         anyOf: [facility],
+        fuzzy: { phrases: [facility] },
         hint: `Name who you are switching to: "${facility}".`,
       },
       frequencyElement(frequency),

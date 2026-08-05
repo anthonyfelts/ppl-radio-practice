@@ -146,6 +146,10 @@ export function facilityElement(facilityName) {
     id: 'facility',
     label: 'Who you are calling',
     anyOf: [facilityName],
+    // Facility names are proper nouns, which is exactly what a speech recognizer has no
+    // language model for. Saying the right one and having it transcribed wrong is not a
+    // mistake the student made.
+    fuzzy: { phrases: [facilityName] },
     hint: `Open with who you are calling: "${facilityName}".`,
   };
 }
@@ -220,6 +224,9 @@ export function airportBookendElement(airport, normalizeFn) {
     id: 'bookend',
     label: `Airport name at the end`,
     regex: new RegExp(`\\b${escaped}\\b.*\\b${escaped}\\b`),
+    // Same allowance as the facility element, and it has to require two occurrences for
+    // the same reason the regex does — the habit being graded is saying it at both ends.
+    fuzzy: { phrases: [airport.spoken], minOccurrences: 2 },
     hint: `Non-towered calls start AND end with the airport name — "...runway 26, ${airport.spoken}." Several fields share a CTAF frequency, so without it nobody knows which airport you mean.`,
   };
 }

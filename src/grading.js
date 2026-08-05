@@ -19,7 +19,14 @@ import { normalize, tokenize } from './normalize.js';
  * @property {string} label Human-readable name shown in the results list.
  * @property {string[]} [anyOf] Phrases, any one of which satisfies the element.
  * @property {RegExp} [regex] Alternative matcher, applied to the normalized transcript.
+ * @property {FuzzyName} [fuzzy] Opt in to garbled-name matching. Proper nouns only.
  * @property {string} hint Shown when the element is missing. Teaches, not scolds.
+ */
+
+/**
+ * @typedef {object} FuzzyName
+ * @property {string[]} phrases Names, any one of which satisfies the element.
+ * @property {number} [minOccurrences] Times the name must appear. Defaults to 1.
  */
 
 /**
@@ -100,6 +107,107 @@ export function containsSequence(haystack, needle, maxGap = MAX_GAP) {
 }
 
 /**
+ * Levenshtein distance, two rows at a time.
+ *
+ * @param {string} a
+ * @param {string} b
+ * @returns {number}
+ */
+export function editDistance(a, b) {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const substitution = previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1);
+      current[j] = Math.min(previous[j] + 1, current[j - 1] + 1, substitution);
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+/**
+ * How far a name may be from what was actually said, as a fraction of its length.
+ *
+ * Speech recognizers garble proper nouns in ways ordinary vocabulary escapes: they have a
+ * language model for "cleared to land" and none for "Reid-Hillview". A student who said
+ * the right facility should not be marked down because the transcript spelled it wrong.
+ *
+ * The ceiling is set by the closest pair of *distinct* facilities in the data —
+ * "Centennial Ground" and "Centennial Tower", which differ by 0.31 of their length.
+ * Calling Ground when the call needed Tower is a real mistake and has to keep failing, so
+ * this sits well below that, while the mishearings worth catching land at 0.14 or less.
+ * `test/grading.test.js` holds that margin against the real data.
+ */
+const FUZZY_MAX_DISTANCE_RATIO = 0.2;
+
+/**
+ * How many times `phrase` appears in `tokens`, tolerating a garbled transcription.
+ *
+ * Tokens are compared with the spaces squashed out, which is what lets a name survive the
+ * recognizer splitting or joining it: "Reid-Hillview" against a transcribed "reid hill
+ * view" is an exact match once both are "reidhillview", where a token-by-token comparison
+ * would see two words against one and give up.
+ *
+ * Two things are never fuzzed. A span containing a digit is skipped outright — numbers
+ * are the content of a radio call and a near-miss altitude is a wrong altitude. And the
+ * first character must agree, which costs nothing and keeps unrelated facilities apart.
+ *
+ * @param {string[]} tokens Normalized transcript tokens.
+ * @param {string} phrase The canonical name.
+ * @returns {number}
+ */
+export function countFuzzyNameMatches(tokens, phrase) {
+  const needle = tokenize(phrase);
+  if (needle.length === 0) return 0;
+
+  const key = needle.join('');
+  if (/\d/.test(key)) return 0;
+
+  // Rounding down is what keeps short names strict: below five characters the budget is
+  // zero, and a name that short has no room to differ without becoming another word.
+  const budget = Math.floor(key.length * FUZZY_MAX_DISTANCE_RATIO);
+  if (budget === 0) return 0;
+
+  // A garbled name may arrive as one token more or fewer than the canonical form.
+  const shortest = Math.max(1, needle.length - 1);
+  const longest = needle.length + 1;
+
+  let count = 0;
+  let index = 0;
+  while (index < tokens.length) {
+    let consumed = 0;
+    for (
+      let length = shortest;
+      length <= longest && index + length <= tokens.length;
+      length += 1
+    ) {
+      const span = tokens.slice(index, index + length);
+      if (span.some((token) => /\d/.test(token))) continue;
+      const spanKey = span.join('');
+      if (spanKey[0] !== key[0]) continue;
+      if (editDistance(spanKey, key) <= budget) {
+        consumed = length;
+        break;
+      }
+    }
+    // Occurrences must not overlap, or one long garbled name would satisfy a bookend that
+    // requires the student to say it twice.
+    if (consumed > 0) {
+      count += 1;
+      index += consumed;
+    } else {
+      index += 1;
+    }
+  }
+  return count;
+}
+
+/**
  * Is a single element satisfied by this transcript?
  *
  * @param {Element} element
@@ -114,6 +222,15 @@ export function matchesElement(element, normalizedText, transcriptTokens) {
     const phraseTokens = tokenize(phrase);
     if (phraseTokens.length === 0) continue;
     if (containsSequence(transcriptTokens, phraseTokens)) return true;
+  }
+
+  // Tried last, and only where an element opted in. Everything a strict matcher accepted
+  // it still accepts; this only adds names the recognizer mangled on the way in.
+  if (element.fuzzy) {
+    const { phrases, minOccurrences = 1 } = element.fuzzy;
+    for (const phrase of phrases) {
+      if (countFuzzyNameMatches(transcriptTokens, phrase) >= minOccurrences) return true;
+    }
   }
   return false;
 }
