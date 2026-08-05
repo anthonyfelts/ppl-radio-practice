@@ -23,6 +23,7 @@ const $ = (id) => document.getElementById(id);
  * @param {() => void} handlers.onResetProgress
  * @param {() => void} handlers.onMicDown
  * @param {() => void} handlers.onMicUp
+ * @param {() => void} handlers.onMicToggle Keyboard activation: start if idle, else stop.
  */
 export function createUi(handlers) {
   const el = {
@@ -77,16 +78,43 @@ export function createUi(handlers) {
     }
   });
 
-  // Push-to-talk. Pointer events cover mouse, touch and pen in one path; the keyboard
-  // equivalent is a plain click, which toggles instead of holding.
+  /**
+   * How the running transmission was keyed. The label has to say how to end it, and a
+   * stray pointerup elsewhere on the page must not cut off a keyed-open mic.
+   */
+  let micMode = 'hold';
+
+  // Push-to-talk. Pointer events cover mouse, touch and pen in one path.
   el.mic.addEventListener('pointerdown', (event) => {
     event.preventDefault();
+    // Capture keeps the button owning the pointer even once it moves outside — a hand
+    // that drifts a few pixels mid-call must not key the mic off.
+    el.mic.setPointerCapture?.(event.pointerId);
+    micMode = 'hold';
     handlers.onMicDown();
   });
-  const release = () => handlers.onMicUp();
-  el.mic.addEventListener('pointerup', release);
-  el.mic.addEventListener('pointerleave', release);
-  el.mic.addEventListener('pointercancel', release);
+  // Released on the window rather than the button, and deliberately not on pointerleave:
+  // leaving the button is not letting go of it, but letting go anywhere has to end the
+  // transmission — including where pointer capture is unavailable.
+  const release = () => {
+    if (micMode !== 'hold') return;
+    handlers.onMicUp();
+  };
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+
+  // Keyboard activation toggles rather than holds. Holding a key repeats it, and asking
+  // someone to keep a key down through a whole radio call is the exact difficulty a
+  // toggle exists to remove.
+  el.mic.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    // Suppresses both the page-scrolling Space and the synthetic click the browser would
+    // otherwise generate — which is what keeps this off the pointer path entirely.
+    event.preventDefault();
+    if (event.repeat) return;
+    micMode = 'toggle';
+    handlers.onMicToggle();
+  });
 
   return {
     /**
@@ -343,9 +371,14 @@ export function createUi(handlers) {
 
     setListening(listening) {
       el.mic.dataset.listening = String(listening);
-      el.micLabel.textContent = listening
-        ? 'Listening — release to stop'
-        : 'Hold to talk';
+      if (!listening) {
+        el.micLabel.textContent = 'Hold to talk';
+        return;
+      }
+      el.micLabel.textContent =
+        micMode === 'toggle'
+          ? 'Listening — press Enter to stop'
+          : 'Listening — release to stop';
     },
 
     setSpeechStatus(text) {

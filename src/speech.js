@@ -19,7 +19,7 @@ const RECOGNITION_ERRORS = {
   'service-not-allowed':
     'The browser blocked the speech service. Type the call instead, or try Chrome.',
   'audio-capture': 'No microphone found. Plug one in, or type the call instead.',
-  'no-speech': "Didn't catch anything — hold the button while you speak.",
+  'no-speech': "Didn't catch anything — speak while the mic is live.",
   network:
     'Speech recognition needs a network connection in this browser. Typing works offline.',
 };
@@ -46,19 +46,51 @@ const SYNTHESIS_ERRORS = {
   default: 'Could not play the transmission. Showing the transcript instead.',
 };
 
-export function createSpeech() {
-  const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
-  const synthesis = window.speechSynthesis;
+/** Joins transcript fragments into one spaced string, whatever padding they arrived with. */
+function joinWords(...parts) {
+  return parts
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(' ');
+}
+
+/**
+ * A held button that never produced a session end is a bug somewhere below us; stop
+ * restarting eventually rather than keying the mic forever.
+ */
+const MAX_PRESS_MS = 120_000;
+
+/**
+ * @param {object} [scope] Where the Web Speech globals live. Defaults to the real ones;
+ *   tests pass a fake, which is the only reason this module is testable at all.
+ */
+export function createSpeech(scope = globalThis) {
+  const Recognition = scope.SpeechRecognition ?? scope.webkitSpeechRecognition;
+  const synthesis = scope.speechSynthesis;
 
   const recognitionSupported = typeof Recognition === 'function';
   const synthesisSupported =
     typeof synthesis !== 'undefined' &&
-    typeof window.SpeechSynthesisUtterance === 'function';
+    typeof scope.SpeechSynthesisUtterance === 'function';
 
   let recognition = null;
+  /** A recognition session is running right now. */
   let listening = false;
+  /** The student still has the button down. Sessions restart until they let go. */
+  let holding = false;
   /** Set while we are deliberately stopping, so the abort doesn't surface as an error. */
   let stoppingDeliberately = false;
+
+  /**
+   * One press can span several recognition sessions, so the transcript is assembled in
+   * two pieces: what earlier sessions in this press settled, and what the running one has
+   * settled so far. Splitting them is what lets a session be replaced without losing the
+   * words spoken before it.
+   */
+  let settledText = '';
+  let sessionText = '';
+  let sawNoSpeech = false;
+  let pressStartedAt = 0;
 
   /**
    * Begin listening. Returns immediately; results arrive through the callbacks.
@@ -70,61 +102,112 @@ export function createSpeech() {
    * @param {() => void} callbacks.onEnd Always fires, success or failure.
    */
   function startListening({ onInterim, onFinal, onError, onEnd }) {
-    if (!recognitionSupported || listening) return;
+    if (!recognitionSupported || listening || holding) return;
 
-    recognition = new Recognition();
-    recognition.lang = 'en-US';
-    // One utterance per press. Push-to-talk gives a clear start and end, which is both
-    // easier to reason about and closer to keying a real mic.
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
+    holding = true;
+    stoppingDeliberately = false;
+    settledText = '';
+    sessionText = '';
+    sawNoSpeech = false;
+    pressStartedAt = Date.now();
 
-    let finalText = '';
-
-    recognition.onresult = (event) => {
-      let interim = '';
-      for (let i = event.resultIndex; i < event.results.length; i += 1) {
-        const result = event.results[i];
-        if (result.isFinal) finalText += result[0].transcript;
-        else interim += result[0].transcript;
-      }
-      if (interim) onInterim((finalText + interim).trim());
-    };
-
-    recognition.onerror = (event) => {
-      // 'aborted' is what we get from our own stop() call; it isn't a failure.
-      if (event.error === 'aborted' && stoppingDeliberately) return;
-      onError(
-        RECOGNITION_ERRORS[event.error] ??
-          `Speech recognition failed (${event.error}). Typing the call works too.`,
-      );
-    };
-
-    recognition.onend = () => {
-      listening = false;
+    /** The press is over: deliver whatever the whole of it heard, once. */
+    function finish() {
+      holding = false;
       stoppingDeliberately = false;
-      recognition = null;
-      if (finalText.trim()) onFinal(finalText.trim());
-      onEnd();
-    };
-
-    try {
-      recognition.start();
-      listening = true;
-    } catch (error) {
-      // start() throws if called while already running — recoverable, and not worth
-      // surfacing as a failure to the student.
-      listening = false;
-      recognition = null;
-      onError(`Could not start the microphone (${error.name}). Type the call instead.`);
+      const text = settledText.trim();
+      if (text) onFinal(text);
+      // A press that heard nothing at all is worth saying so; one that ran into a silent
+      // stretch on the way to a good transcript is not.
+      else if (sawNoSpeech) onError(RECOGNITION_ERRORS['no-speech']);
       onEnd();
     }
+
+    function beginSession() {
+      recognition = new Recognition();
+      recognition.lang = 'en-US';
+      // Kept running until the student releases the button. With `continuous` off, the
+      // browser's own endpointer ends the session at the first pause — and a radio call
+      // is mostly pauses, so everything after "Cessna one two three four five…" was
+      // simply never heard.
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onresult = (event) => {
+        // Rebuilt from index 0 rather than appended from event.resultIndex: a session may
+        // revise a result it already delivered, and appending would then say it twice.
+        let finals = '';
+        let interim = '';
+        for (let i = 0; i < event.results.length; i += 1) {
+          const result = event.results[i];
+          if (result.isFinal) finals = joinWords(finals, result[0].transcript);
+          else interim = joinWords(interim, result[0].transcript);
+        }
+        sessionText = finals;
+        onInterim(joinWords(settledText, finals, interim));
+      };
+
+      recognition.onerror = (event) => {
+        // 'aborted' is what we get from our own stop() call; it isn't a failure.
+        if (event.error === 'aborted' && stoppingDeliberately) return;
+        if (event.error === 'no-speech') {
+          // Mid-call silence. Remember it in case the press produces nothing, but let the
+          // restart below carry on — the student has not finished talking.
+          sawNoSpeech = true;
+          return;
+        }
+        // Anything else is real. Clearing `holding` stops the restart, so a microphone the
+        // browser will never grant reports once instead of looping.
+        holding = false;
+        onError(
+          RECOGNITION_ERRORS[event.error] ??
+            `Speech recognition failed (${event.error}). Typing the call works too.`,
+        );
+      };
+
+      recognition.onend = () => {
+        listening = false;
+        recognition = null;
+        settledText = joinWords(settledText, sessionText);
+        sessionText = '';
+
+        // The session ended but the student did not: push-to-talk means they decide when
+        // the call is over, not the endpointer. Pick straight back up.
+        if (
+          holding &&
+          !stoppingDeliberately &&
+          Date.now() - pressStartedAt < MAX_PRESS_MS
+        ) {
+          beginSession();
+          return;
+        }
+        finish();
+      };
+
+      try {
+        recognition.start();
+        listening = true;
+      } catch (error) {
+        // start() throws if called while already running — recoverable, and not worth
+        // surfacing as a failure to the student.
+        listening = false;
+        recognition = null;
+        holding = false;
+        onError(`Could not start the microphone (${error.name}). Type the call instead.`);
+        onEnd();
+      }
+    }
+
+    beginSession();
   }
 
   function stopListening() {
-    if (!recognition || !listening) return;
+    if (!holding && !listening) return;
+    // Cleared before stop() so the restart in onend knows this end was ours.
+    holding = false;
     stoppingDeliberately = true;
+    if (!recognition) return;
     try {
       recognition.stop();
     } catch {
@@ -148,7 +231,7 @@ export function createSpeech() {
       return;
     }
     synthesis.cancel();
-    const utterance = new window.SpeechSynthesisUtterance(text);
+    const utterance = new scope.SpeechSynthesisUtterance(text);
     utterance.rate = rate;
     utterance.pitch = 1;
     utterance.lang = 'en-US';
@@ -172,7 +255,9 @@ export function createSpeech() {
   return {
     recognitionSupported,
     synthesisSupported,
-    isListening: () => listening,
+    // True between sessions as well as during them, so a restart is never mistaken for
+    // the mic being free.
+    isListening: () => listening || holding,
     startListening,
     stopListening,
     speak,
