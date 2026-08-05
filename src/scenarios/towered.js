@@ -1,7 +1,7 @@
 /**
  * Class D towered operations — the bread and butter of primary training.
  *
- * Every template is a pure function of (rng, airport, aircraftTypes) and returns a fully
+ * Every template is a pure function of (rng, airport, callsign) and returns a fully
  * self-consistent scenario: the situation described, the elements graded, and the model
  * answer shown afterwards all come from the same draw.
  */
@@ -13,7 +13,6 @@ import {
   callsignElement,
   facilityElement,
   intentionsElement,
-  makeCallsign,
   pickAtisLetter,
   pickDirection,
   pickRunway,
@@ -42,8 +41,7 @@ function parkingPhrases(parking) {
   return [parking, stripped];
 }
 
-export function toweredTaxi(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function toweredTaxi(rng, airport, callsign) {
   const atis = pickAtisLetter(rng);
   const direction = pickDirection(rng);
   const parking = rng.pick(airport.parking);
@@ -81,8 +79,7 @@ export function toweredTaxi(rng, airport, aircraftTypes) {
   };
 }
 
-export function toweredTakeoff(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function toweredTakeoff(rng, airport, callsign) {
   const runway = pickRunway(rng, airport);
   const direction = pickDirection(rng);
 
@@ -128,8 +125,7 @@ export function toweredTakeoff(rng, airport, aircraftTypes) {
   };
 }
 
-export function toweredInbound(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function toweredInbound(rng, airport, callsign) {
   const distance = rng.pick(DISTANCES);
   const direction = pickDirection(rng);
   const altitude = rng.pick(ALTITUDES);
@@ -162,8 +158,7 @@ export function toweredInbound(rng, airport, aircraftTypes) {
   };
 }
 
-export function toweredPatternReport(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function toweredPatternReport(rng, airport, callsign) {
   const runway = pickRunway(rng, airport);
   const side = rng.pick(['left', 'right']);
   const plan = rng.pick([
@@ -199,8 +194,7 @@ export function toweredPatternReport(rng, airport, aircraftTypes) {
   };
 }
 
-export function toweredTakeoffClearanceReadback(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function toweredTakeoffClearanceReadback(rng, airport, callsign) {
   const runway = pickRunway(rng, airport);
 
   return {
@@ -224,8 +218,7 @@ export function toweredTakeoffClearanceReadback(rng, airport, aircraftTypes) {
   };
 }
 
-export function toweredPatternInstructionReadback(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function toweredPatternInstructionReadback(rng, airport, callsign) {
   const runway = pickRunway(rng, airport);
   const side = rng.pick(['left', 'right']);
   const reportPoint = rng.pick(['midfield', 'a two mile final', 'entering downwind']);

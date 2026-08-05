@@ -8,6 +8,7 @@
  * scenarios that are grammatically fine and aeronautically nonsense.
  */
 
+import { makeCallsign } from './common.js';
 import { toweredTemplates } from './towered.js';
 import { ctafTemplates } from './ctaf.js';
 import {
@@ -76,8 +77,21 @@ export function buildScenario(entry, rng, { airports, aircraftTypes }) {
     );
   }
   const airport = rng.pick(eligible);
-  const scenario = entry.build(rng, airport, aircraftTypes, airports);
-  return { ...scenario, airportId: airport.id };
+
+  // The aircraft identity is drawn HERE rather than privately inside each template, and
+  // returned on every scenario, so the UI can always show the student their own tail
+  // number.
+  //
+  // That is not a convenience. Nearly every call must include the callsign, and a student
+  // cannot transmit a tail number nobody told them. An earlier version drew it inside each
+  // template as a local, and the result was that 13 of 18 scenarios failed the student on
+  // an element they had no way to get right. Making it a property of the scenario rather
+  // than a local is what stops that recurring — a new template physically cannot forget to
+  // disclose it.
+  const callsign = makeCallsign(rng, aircraftTypes);
+
+  const scenario = entry.build(rng, airport, callsign, airports);
+  return { ...scenario, airportId: airport.id, callsign };
 }
 
 /**

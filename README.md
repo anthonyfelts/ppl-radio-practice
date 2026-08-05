@@ -145,11 +145,24 @@ why it carries no information; it does not cost you a point.
    A Bravo clearance needs a Class B field; a CTAF call needs a non-towered one.
 3. Run `npm test`.
 
-Step 3 is the safety net. Every template is checked across 60 seeds, and the key
-invariant is that **each scenario's own model answer scores 100% against its own
-elements**. If it does not, either the matchers are too strict or the exemplar is wrong —
-and a real student would have been marked down for a correct call. That one assertion
-catches most authoring mistakes.
+Step 3 is the safety net. Every template is checked across 60 seeds against two separate
+invariants, and they catch different things:
+
+1. **Each scenario's model answer scores 100% against its own elements.** If it does not,
+   either the matchers are too strict or the exemplar is wrong — and a real student would
+   have been marked down for a correct call.
+2. **Every number in that model answer was disclosed to the student beforehand**, via the
+   aircraft placard, the situation briefing, or the ATC transmission.
+
+The second one exists because the first is not enough, and the gap was a real bug rather
+than a hypothetical. An early version drew the tail number privately inside each template
+and never displayed it. Every model-answer assertion passed — the scenario was perfectly
+self-consistent — and yet 13 of the 18 templates failed the student on the callsign every
+single time, because there was no way to know it. Internal consistency says nothing about
+whether the student was given what the answer requires.
+
+The callsign is now created once in `buildScenario` and returned on every scenario, so a
+new template cannot fail to disclose it.
 
 Written form vs spoken form matters: `situation` and `modelAnswer` use the compact written
 form ("runway 17L"), while `atcAudio` must use the spelled-out spoken form ("runway one

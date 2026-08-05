@@ -15,7 +15,6 @@ import {
   callsignElement,
   facilityElement,
   intentionsElement,
-  makeCallsign,
   pickDirection,
   pickRunway,
   positionElement,
@@ -35,8 +34,7 @@ function baseElements(airport, callsign) {
   ];
 }
 
-export function ctafTaxi(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function ctafTaxi(rng, airport, callsign) {
   const runway = pickRunway(rng, airport);
 
   return {
@@ -63,8 +61,7 @@ export function ctafTaxi(rng, airport, aircraftTypes) {
   };
 }
 
-export function ctafDeparting(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function ctafDeparting(rng, airport, callsign) {
   const runway = pickRunway(rng, airport);
   const direction = pickDirection(rng);
 
@@ -104,8 +101,7 @@ export function ctafDeparting(rng, airport, aircraftTypes) {
   };
 }
 
-export function ctafInbound(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function ctafInbound(rng, airport, callsign) {
   const runway = pickRunway(rng, airport);
   const distance = rng.pick(DISTANCES);
   const direction = pickDirection(rng);
@@ -139,8 +135,7 @@ export function ctafInbound(rng, airport, aircraftTypes) {
 
 /** The three in-pattern legs share a shape, so they share a builder. */
 function patternLegTemplate({ id, title, legPhrases, legWritten, describe }) {
-  return function build(rng, airport, aircraftTypes) {
-    const callsign = makeCallsign(rng, aircraftTypes);
+  return function build(rng, airport, callsign) {
     const runway = pickRunway(rng, airport);
     const side = rng.pick(['left', 'right']);
     const phrases = legPhrases(side);
@@ -198,8 +193,7 @@ export const ctafFinal = patternLegTemplate({
     `You are turning onto final for runway ${runway.written} at ${airport.spoken}.`,
 });
 
-export function ctafClearOfRunway(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function ctafClearOfRunway(rng, airport, callsign) {
   const runway = pickRunway(rng, airport);
 
   return {

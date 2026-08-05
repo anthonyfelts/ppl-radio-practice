@@ -226,6 +226,33 @@ button.small {
   margin: 0;
 }
 
+/* The aircraft placard. Deliberately styled as a fixed fact about the cockpit rather
+   than as prose, because that is what it is — you would read it off the panel. */
+.aircraft {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 0.75rem;
+  padding: 0.45rem 0.7rem;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.aircraft-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.aircraft-id {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
 .atc {
   margin-top: 1rem;
   padding: 0.85rem;

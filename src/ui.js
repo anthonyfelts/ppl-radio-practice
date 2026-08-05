@@ -30,6 +30,7 @@ export function createUi(handlers) {
     newScenario: $('new-scenario'),
     scenarioCategory: $('scenario-category'),
     scenarioTitle: $('scenario-title'),
+    scenarioAircraft: $('scenario-aircraft'),
     scenarioSituation: $('scenario-situation'),
     atc: $('atc'),
     playAtc: $('play-atc'),
@@ -118,6 +119,9 @@ export function createUi(handlers) {
     renderScenario(scenario, categoryLabel) {
       el.scenarioCategory.textContent = categoryLabel;
       el.scenarioTitle.textContent = scenario.title;
+      // Shown before the situation, because it is the one fact you would already know
+      // in the aircraft rather than something the briefing tells you.
+      el.scenarioAircraft.textContent = scenario.callsign.written;
       el.scenarioSituation.textContent = scenario.situation;
 
       el.answer.value = '';

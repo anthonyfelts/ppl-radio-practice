@@ -16,7 +16,6 @@ import {
   digitsSpoken,
   facilityElement,
   intentionsElement,
-  makeCallsign,
   makeSquawk,
   pickAtisLetter,
   pickDirection,
@@ -43,8 +42,7 @@ function frequencyElement(frequency) {
   };
 }
 
-export function flightFollowingRequest(rng, airport, aircraftTypes, allAirports) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function flightFollowingRequest(rng, airport, callsign, allAirports) {
   const distance = rng.pick(DISTANCES);
   const direction = pickDirection(rng);
   const altitude = rng.pick(ALTITUDES);
@@ -83,8 +81,7 @@ export function flightFollowingRequest(rng, airport, aircraftTypes, allAirports)
   };
 }
 
-export function classCArrival(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function classCArrival(rng, airport, callsign) {
   const distance = rng.pick(DISTANCES);
   const direction = pickDirection(rng);
   const altitude = rng.pick(ALTITUDES);
@@ -116,8 +113,7 @@ export function classCArrival(rng, airport, aircraftTypes) {
   };
 }
 
-export function squawkReadback(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function squawkReadback(rng, airport, callsign) {
   const squawk = makeSquawk(rng);
 
   return {
@@ -140,8 +136,7 @@ export function squawkReadback(rng, airport, aircraftTypes) {
   };
 }
 
-export function frequencyChangeReadback(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function frequencyChangeReadback(rng, airport, callsign) {
   const frequency = airport.frequencies.approach ?? airport.frequencies.tower;
   const facility = airport.departureName ?? airport.approachName;
 
@@ -175,8 +170,7 @@ export function frequencyChangeReadback(rng, airport, aircraftTypes) {
  * feels like permission. Randomizing the outcome is the whole point of the drill — a
  * fixed version would just train the answer.
  */
-export function bravoClearance(rng, airport, aircraftTypes) {
-  const callsign = makeCallsign(rng, aircraftTypes);
+export function bravoClearance(rng, airport, callsign) {
   const distance = rng.pick(DISTANCES);
   const direction = pickDirection(rng);
   const ceiling = rng.pick([6000, 7000, 8000, 10000]);

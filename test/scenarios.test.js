@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 
 import { createRng } from '../src/random.js';
 import { gradeCall } from '../src/grading.js';
+import { normalize } from '../src/normalize.js';
 import {
   TEMPLATES,
   CATEGORIES,
@@ -127,6 +128,64 @@ describe('model answers do not trip their own phraseology advisories', () => {
             `${grade.advisories.map((a) => a.phrase).join(', ')}\n  ${scenario.modelAnswer}`,
         ).toEqual([]);
       }
+    });
+  }
+});
+
+/**
+ * The invariant the model-answer check does NOT cover.
+ *
+ * "The model answer scores 100%" only proves a scenario is internally consistent. It says
+ * nothing about whether the student was ever given the information that answer requires,
+ * because the template knows every value by construction — the student does not.
+ *
+ * An earlier version drew the tail number privately inside each template and never showed
+ * it. Every model-answer assertion passed, and yet 13 of 18 scenarios failed the student
+ * on the callsign every single time, because there was no way to know it.
+ *
+ * So: every number a correct call has to contain must be discoverable beforehand, from
+ * the aircraft placard, the situation briefing, or the ATC transmission. Numbers are the
+ * right thing to check because they are exactly the facts that cannot be reasoned out —
+ * a runway, an altitude, a squawk code, a frequency, a tail number.
+ */
+describe('every fact a correct call needs was disclosed to the student', () => {
+  for (const entry of TEMPLATES) {
+    it(`${entry.build.name} tells the student everything it then demands`, () => {
+      for (const seed of SEEDS) {
+        const scenario = buildScenario(entry, createRng(seed), data);
+
+        // Exactly what the student can see or hear before they transmit.
+        const visible = normalize(
+          [scenario.callsign.written, scenario.situation, scenario.atcAudio ?? ''].join(
+            ' ',
+          ),
+        );
+        const required = normalize(scenario.modelAnswer);
+
+        const numbersInAnswer = [...new Set(required.match(/\d+(?:\.\d+)?/g) ?? [])];
+        const undisclosed = numbersInAnswer.filter((n) => !visible.includes(n));
+
+        if (undisclosed.length > 0) {
+          throw new Error(
+            `seed ${seed} — ${scenario.id} requires ${undisclosed.join(', ')} but never revealed it.\n` +
+              `  shown to student: ${visible}\n` +
+              `  model answer:     ${required}`,
+          );
+        }
+      }
+    });
+  }
+});
+
+describe('every scenario carries the aircraft identity', () => {
+  for (const entry of TEMPLATES) {
+    it(`${entry.build.name} returns a usable callsign`, () => {
+      const scenario = buildScenario(entry, createRng(31337), data);
+      expect(scenario.callsign, `${scenario.id} has no callsign`).toBeTruthy();
+      expect(scenario.callsign.written).toMatch(/^[A-Za-z]+ \d{5}$/);
+      expect(scenario.callsign.digits).toMatch(/^\d{5}$/);
+      // The spoken form feeds speech synthesis, so it must not contain a bare number.
+      expect(/\d/.test(scenario.callsign.spoken)).toBe(false);
     });
   }
 });
