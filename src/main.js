@@ -71,6 +71,10 @@ async function start() {
     },
     onMicDown: () => startListening(),
     onMicUp: () => speech.stopListening(),
+    onMicToggle() {
+      if (speech.isListening()) speech.stopListening();
+      else startListening();
+    },
   });
 
   ui.renderCategories(CATEGORIES, state.categories);
@@ -78,7 +82,9 @@ async function start() {
   if (!speech.recognitionSupported) {
     ui.disableMic(unsupportedMessage());
   } else {
-    ui.setSpeechStatus('Hold the button and say your call. Release when you are done.');
+    ui.setSpeechStatus(
+      'Hold the button and say your call, releasing when you are done — or tab to it and press Enter to start and stop.',
+    );
   }
 
   function nextScenario() {
@@ -144,7 +150,7 @@ async function start() {
       onEnd() {
         ui.setListening(false);
         if (ui.getAnswer().trim()) {
-          ui.setSpeechStatus('Got it. Grade the call, or hold the button to try again.');
+          ui.setSpeechStatus('Got it. Grade the call, or key the mic again to retry.');
         }
       },
     });
