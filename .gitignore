@@ -1,0 +1,12 @@
+# Node — dependencies are project-local, never global
+node_modules/
+
+# Python — the dev-server virtualenv, recreated by `npm run setup:python`
+.venv/
+__pycache__/
+
+.DS_Store
+
+# Generator output awaiting human review. Reviewed content is merged into
+# data/ and src/scenarios/ and committed there — this staging dir is not.
+tools/out/

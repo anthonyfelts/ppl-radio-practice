@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PPL Radio Practice</title>
+    <meta
+      name="description"
+      content="Practice VFR radio calls out loud and get instant element-by-element feedback."
+    />
+    <link rel="stylesheet" href="styles/main.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>📻</text></svg>"
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#answer">Skip to your radio call</a>
+
+    <header class="site-header">
+      <h1>PPL Radio Practice</h1>
+      <p class="tagline">
+        Build the call from the situation — out loud, the way you will have to in the air.
+      </p>
+    </header>
+
+    <p class="disclaimer" role="note">
+      <strong>Practice only.</strong> Airport data here is illustrative and is not kept
+      current. Never use this app for flight planning or real-world communication — verify
+      everything against current charts, the Chart Supplement, and the AIM.
+    </p>
+
+    <main>
+      <section class="controls" aria-labelledby="controls-heading">
+        <h2 id="controls-heading" class="visually-hidden">Scenario settings</h2>
+        <fieldset id="categories">
+          <legend>Practice</legend>
+          <!-- Category checkboxes are rendered by ui.js from the scenario registry, so
+               adding a category never requires touching this file. -->
+        </fieldset>
+        <button id="new-scenario" type="button" class="primary">New scenario</button>
+      </section>
+
+      <section class="card scenario" aria-labelledby="scenario-title">
+        <p class="eyebrow" id="scenario-category"></p>
+        <h2 id="scenario-title">Loading…</h2>
+        <p id="scenario-situation" class="situation"></p>
+
+        <div id="atc" class="atc" hidden>
+          <p class="atc-label">ATC is talking to you:</p>
+          <div class="atc-actions">
+            <button id="play-atc" type="button">▶ Play transmission</button>
+            <button
+              id="toggle-atc-text"
+              type="button"
+              class="ghost"
+              aria-expanded="false"
+            >
+              Show transcript
+            </button>
+          </div>
+          <p id="atc-transcript" class="atc-transcript" hidden></p>
+          <label class="rate">
+            ATC speed
+            <input
+              id="atc-rate"
+              type="range"
+              min="0.7"
+              max="1.6"
+              step="0.1"
+              value="1"
+              aria-describedby="atc-rate-help"
+            />
+            <span id="atc-rate-value" aria-hidden="true">1.0×</span>
+          </label>
+          <p id="atc-rate-help" class="help">
+            Real controllers talk fast. Nudge this up as you get comfortable.
+          </p>
+        </div>
+      </section>
+
+      <section class="card answer" aria-labelledby="answer-heading">
+        <h2 id="answer-heading">Your radio call</h2>
+
+        <div class="mic-row">
+          <button id="mic" type="button" class="mic">
+            <span class="mic-dot" aria-hidden="true"></span>
+            <span id="mic-label">Hold to talk</span>
+          </button>
+          <p id="speech-status" class="help" role="status"></p>
+        </div>
+
+        <label for="answer" id="answer-label">
+          Say it, or type it here — both are graded the same way.
+        </label>
+        <textarea
+          id="answer"
+          rows="3"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="Centennial Tower, Cessna 12345, ten miles south…"
+        ></textarea>
+
+        <div class="answer-actions">
+          <button id="submit" type="button" class="primary">Grade my call</button>
+          <button id="show-answer" type="button" class="ghost">Show model answer</button>
+        </div>
+      </section>
+
+      <section
+        id="results"
+        class="card results"
+        aria-labelledby="results-heading"
+        aria-live="polite"
+        tabindex="-1"
+        hidden
+      >
+        <h2 id="results-heading" class="visually-hidden">Result</h2>
+      </section>
+    </main>
+
+    <aside class="card progress" aria-labelledby="progress-heading">
+      <h2 id="progress-heading">Your progress</h2>
+      <div id="progress-body"></div>
+      <button id="reset-progress" type="button" class="ghost small">
+        Reset progress
+      </button>
+    </aside>
+
+    <footer class="site-footer">
+      <p>
+        Runs entirely in your browser. Nothing you say or type leaves this machine — there
+        is no server and no network call.
+      </p>
+    </footer>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

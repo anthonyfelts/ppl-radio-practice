@@ -1,0 +1,36 @@
+{
+  "name": "ppl-radio-practice",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Practice VFR radio calls out loud with instant element-by-element feedback.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "setup": "npm run setup:python && npm ci",
+    "setup:python": "python3 -m venv .venv && .venv/bin/python -m pip install --quiet --upgrade pip -r requirements-dev.txt",
+    "serve": "./.venv/bin/python -m http.server 8000",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run lint && npm run format:check && npm test",
+    "generate:paraphrases": "node tools/generate-paraphrases.js",
+    "generate:airports": "node tools/generate-airports.js",
+    "generate:phraseology": "node tools/generate-phraseology.js"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "eslint": "^9.18.0",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "vitest": "^3.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "fsevents@2.3.3": true
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "_note": "Advisory notes on common non-standard phrasing. These NEVER affect the score — a student who says everything the call requires has said everything the call requires. They surface as coaching alongside the result, because habits picked up early are the ones that stick. `phrase` is matched literally (no gap allowed) against the normalized transcript.",
+
+  "notes": [
+    {
+      "phrase": "with you",
+      "note": "\"With you\" carries no information — the controller can see you checked in. Say your position and what you want instead."
+    },
+    {
+      "phrase": "any traffic please advise",
+      "note": "The AIM specifically discourages this. It invites everyone to talk at once on a busy CTAF. Listen first, then announce."
+    },
+    {
+      "phrase": "taking the active",
+      "note": "Non-standard. Name the runway: \"departing runway 26\". At a non-towered field there may be no single active runway."
+    },
+    {
+      "phrase": "roger",
+      "note": "\"Roger\" means \"I heard you\" — it is not a readback and never substitutes for one. Clearances, runway assignments, and squawk codes must be read back."
+    },
+    {
+      "phrase": "over and out",
+      "note": "Not used in civil aviation. \"Over\" and \"out\" are opposites, and neither is needed on a VHF radio call."
+    },
+    {
+      "phrase": "last call",
+      "note": "Say \"say again\" when you missed a transmission."
+    },
+    {
+      "phrase": "for the numbers",
+      "note": "Non-standard. State the runway you are requesting or reporting."
+    },
+    {
+      "phrase": "go ahead",
+      "note": "Ambiguous — it can be read as a clearance to proceed. Just answer the call."
+    },
+    {
+      "phrase": "no joy",
+      "note": "Military phrasing. Say \"traffic not in sight\" or \"negative contact\"."
+    },
+    {
+      "phrase": "on the go",
+      "note": "Ambiguous. Say \"touch and go\" or \"low approach\" so the controller knows your intentions."
+    }
+  ]
+}

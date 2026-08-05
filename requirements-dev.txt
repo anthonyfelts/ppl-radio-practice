@@ -1,0 +1,9 @@
+# Python development dependencies.
+#
+# Intentionally empty. Python's only job in this project is serving the static app over
+# `http.server`, which is standard library — so the virtualenv exists to pin the
+# interpreter and to guarantee that nothing here is ever installed globally, not because
+# there are packages to install.
+#
+# The file is kept rather than deleted so that `npm run setup:python` has a stable target
+# and adding a first dependency is a one-line change rather than a workflow change.

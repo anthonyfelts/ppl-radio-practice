@@ -1,0 +1,222 @@
+{
+  "_disclaimer": "PRACTICE DATA ONLY. Frequencies, runways and airspace shown here are illustrative and are NOT kept current. Never use this file for flight planning or real-world communication — verify everything against current charts, the Chart Supplement, and the AIM. Grading in this app never depends on any of these values being correct in the real world: each scenario states the values it uses and grades the readback against what it stated.",
+
+  "airports": [
+    {
+      "id": "KAPA",
+      "name": "Centennial Airport",
+      "spoken": "Centennial",
+      "class": "D",
+      "towerName": "Centennial Tower",
+      "groundName": "Centennial Ground",
+      "ctafName": null,
+      "approachName": "Denver Approach",
+      "departureName": "Denver Departure",
+      "frequencies": {
+        "tower": "118.9",
+        "ground": "121.7",
+        "atis": "120.25",
+        "approach": "126.1"
+      },
+      "runways": ["17L", "17R", "35L", "35R", "10", "28"],
+      "parking": [
+        "the south ramp",
+        "the west ramp",
+        "the main ramp",
+        "the flight school ramp"
+      ]
+    },
+    {
+      "id": "KPAO",
+      "name": "Palo Alto Airport",
+      "spoken": "Palo Alto",
+      "class": "D",
+      "towerName": "Palo Alto Tower",
+      "groundName": "Palo Alto Ground",
+      "ctafName": null,
+      "approachName": "NorCal Approach",
+      "departureName": "NorCal Departure",
+      "frequencies": {
+        "tower": "118.6",
+        "ground": "125.0",
+        "atis": "120.6",
+        "approach": "121.3"
+      },
+      "runways": ["13", "31"],
+      "parking": ["the transient ramp", "the south tie-downs", "the flight school ramp"]
+    },
+    {
+      "id": "KRHV",
+      "name": "Reid-Hillview Airport",
+      "spoken": "Reid-Hillview",
+      "class": "D",
+      "towerName": "Reid-Hillview Tower",
+      "groundName": "Reid-Hillview Ground",
+      "ctafName": null,
+      "approachName": "NorCal Approach",
+      "departureName": "NorCal Departure",
+      "frequencies": {
+        "tower": "119.8",
+        "ground": "121.6",
+        "atis": "125.2",
+        "approach": "121.3"
+      },
+      "runways": ["13L", "13R", "31L", "31R"],
+      "parking": ["the north ramp", "the east ramp", "the flight school ramp"]
+    },
+    {
+      "id": "KFTG",
+      "name": "Colorado Air and Space Port",
+      "spoken": "Front Range",
+      "class": "D",
+      "towerName": "Front Range Tower",
+      "groundName": "Front Range Ground",
+      "ctafName": null,
+      "approachName": "Denver Approach",
+      "departureName": "Denver Departure",
+      "frequencies": {
+        "tower": "118.4",
+        "ground": "121.9",
+        "atis": "135.6",
+        "approach": "126.1"
+      },
+      "runways": ["8", "26", "17", "35"],
+      "parking": ["the main ramp", "the west ramp"]
+    },
+
+    {
+      "id": "KBDU",
+      "name": "Boulder Municipal Airport",
+      "spoken": "Boulder",
+      "class": "G",
+      "towerName": null,
+      "groundName": null,
+      "ctafName": "Boulder traffic",
+      "approachName": "Denver Approach",
+      "departureName": "Denver Departure",
+      "frequencies": { "ctaf": "122.8", "awos": "119.4", "approach": "126.1" },
+      "runways": ["8", "26"],
+      "parking": ["the main ramp", "the tie-downs"]
+    },
+    {
+      "id": "KLMO",
+      "name": "Vance Brand Airport",
+      "spoken": "Longmont",
+      "class": "G",
+      "towerName": null,
+      "groundName": null,
+      "ctafName": "Longmont traffic",
+      "approachName": "Denver Approach",
+      "departureName": "Denver Departure",
+      "frequencies": { "ctaf": "122.7", "awos": "118.02", "approach": "126.1" },
+      "runways": ["11", "29"],
+      "parking": ["the main ramp", "the south tie-downs"]
+    },
+    {
+      "id": "KEIK",
+      "name": "Erie Municipal Airport",
+      "spoken": "Erie",
+      "class": "G",
+      "towerName": null,
+      "groundName": null,
+      "ctafName": "Erie traffic",
+      "approachName": "Denver Approach",
+      "departureName": "Denver Departure",
+      "frequencies": { "ctaf": "122.7", "awos": "118.32", "approach": "126.1" },
+      "runways": ["15", "33"],
+      "parking": ["the main ramp"]
+    },
+    {
+      "id": "KWVI",
+      "name": "Watsonville Municipal Airport",
+      "spoken": "Watsonville",
+      "class": "G",
+      "towerName": null,
+      "groundName": null,
+      "ctafName": "Watsonville traffic",
+      "approachName": "NorCal Approach",
+      "departureName": "NorCal Departure",
+      "frequencies": { "ctaf": "122.8", "awos": "119.42", "approach": "121.3" },
+      "runways": ["2", "20", "9", "27"],
+      "parking": ["the main ramp", "the transient tie-downs"]
+    },
+
+    {
+      "id": "KSJC",
+      "name": "Norman Y. Mineta San Jose International",
+      "spoken": "San Jose",
+      "class": "C",
+      "towerName": "San Jose Tower",
+      "groundName": "San Jose Ground",
+      "ctafName": null,
+      "approachName": "NorCal Approach",
+      "departureName": "NorCal Departure",
+      "frequencies": {
+        "tower": "124.0",
+        "ground": "121.7",
+        "atis": "126.95",
+        "approach": "121.3"
+      },
+      "runways": ["12L", "12R", "30L", "30R"],
+      "parking": ["the general aviation ramp", "the south ramp"]
+    },
+    {
+      "id": "KCOS",
+      "name": "Colorado Springs Airport",
+      "spoken": "Colorado Springs",
+      "class": "C",
+      "towerName": "Springs Tower",
+      "groundName": "Springs Ground",
+      "ctafName": null,
+      "approachName": "Springs Approach",
+      "departureName": "Springs Departure",
+      "frequencies": {
+        "tower": "119.9",
+        "ground": "121.7",
+        "atis": "125.0",
+        "approach": "118.5"
+      },
+      "runways": ["17L", "17R", "35L", "35R"],
+      "parking": ["the general aviation ramp"]
+    },
+
+    {
+      "id": "KDEN",
+      "name": "Denver International Airport",
+      "spoken": "Denver",
+      "class": "B",
+      "towerName": "Denver Tower",
+      "groundName": "Denver Ground",
+      "ctafName": null,
+      "approachName": "Denver Approach",
+      "departureName": "Denver Departure",
+      "frequencies": {
+        "tower": "132.35",
+        "ground": "121.85",
+        "atis": "125.6",
+        "approach": "126.1"
+      },
+      "runways": ["16L", "16R", "34L", "34R", "8", "26"],
+      "parking": ["the general aviation ramp"]
+    },
+    {
+      "id": "KSFO",
+      "name": "San Francisco International Airport",
+      "spoken": "San Francisco",
+      "class": "B",
+      "towerName": "San Francisco Tower",
+      "groundName": "San Francisco Ground",
+      "ctafName": null,
+      "approachName": "NorCal Approach",
+      "departureName": "NorCal Departure",
+      "frequencies": {
+        "tower": "120.5",
+        "ground": "121.8",
+        "atis": "135.45",
+        "approach": "120.35"
+      },
+      "runways": ["28L", "28R", "1L", "1R", "10L", "10R", "19L", "19R"],
+      "parking": ["the general aviation ramp"]
+    }
+  ]
+}

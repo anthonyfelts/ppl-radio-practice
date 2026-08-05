@@ -1,0 +1,15 @@
+{
+  "_note": "How the aircraft identifies itself on the radio. `spoken` is the type prefix a pilot actually says before the N-number — e.g. \"Skyhawk 12345\". Type and tail number are randomized per attempt so the student builds the call rather than memorizing one.",
+
+  "types": [
+    { "spoken": "Cessna", "model": "Cessna 172" },
+    { "spoken": "Skyhawk", "model": "Cessna 172" },
+    { "spoken": "Cessna", "model": "Cessna 152" },
+    { "spoken": "Skylane", "model": "Cessna 182" },
+    { "spoken": "Cherokee", "model": "Piper PA-28" },
+    { "spoken": "Archer", "model": "Piper PA-28-181" },
+    { "spoken": "Warrior", "model": "Piper PA-28-161" },
+    { "spoken": "Diamond", "model": "Diamond DA40" },
+    { "spoken": "Citabria", "model": "American Champion 7ECA" }
+  ]
+}
