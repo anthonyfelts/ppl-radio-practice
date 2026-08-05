@@ -138,9 +138,10 @@ why it carries no information; it does not cost you a point.
 ## Adding a scenario
 
 1. Write a template in the right file under `src/scenarios/`. It takes
-   `(rng, airport, aircraftTypes, allAirports)` and returns a scenario. Derive the
-   `situation`, every `element`, and the `modelAnswer` from the **same** random draw —
-   never write them independently.
+   `(rng, airport, callsign, allAirports)` and returns a scenario. The callsign is handed
+   to you already drawn, so every scenario carries one and the UI can always show it.
+   Derive the `situation`, every `element`, and the `modelAnswer` from the **same** random
+   draw — never write them independently.
 2. Register it in `src/scenarios/index.js` with the airspace classes it makes sense at.
    A Bravo clearance needs a Class B field; a CTAF call needs a non-towered one.
 3. Run `npm test`.
@@ -151,8 +152,11 @@ invariants, and they catch different things:
 1. **Each scenario's model answer scores 100% against its own elements.** If it does not,
    either the matchers are too strict or the exemplar is wrong — and a real student would
    have been marked down for a correct call.
-2. **Every number in that model answer was disclosed to the student beforehand**, via the
-   aircraft placard, the situation briefing, or the ATC transmission.
+2. **Every fact in that model answer was disclosed to the student beforehand**, via the
+   aircraft placard, the situation briefing, or the ATC transmission. "Fact" means the
+   things that cannot be reasoned out — numbers (tail number, runway, altitude, squawk,
+   frequency) and phonetic letter codes (the ATIS letter, the airspace class). Ordinary
+   radio vocabulary is excluded, because supplying that _is_ the skill being tested.
 
 The second one exists because the first is not enough, and the gap was a real bug rather
 than a hypothetical. An early version drew the tail number privately inside each template

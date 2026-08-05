@@ -23,6 +23,123 @@ const data = { airports, aircraftTypes };
 /** Enough seeds to exercise every random branch inside each template. */
 const SEEDS = Array.from({ length: 60 }, (_, i) => i * 7919 + 13);
 
+/**
+ * The facts a correct call contains that the student cannot possibly reason out and must
+ * therefore have been given: numbers and phonetic letter codes.
+ *
+ * Everything else in a model answer is radio vocabulary the student supplies from knowing
+ * how to make the call — "traffic", "ready to taxi", "inbound for landing". Those are the
+ * skill being tested, not information to be handed over, so they are deliberately not
+ * checked here.
+ *
+ * Letters need care, because normalization collapses the phonetic alphabet to single
+ * characters and English has two single-letter words of its own. "information alpha"
+ * becomes "information a", and so does the article in "report a two mile final". Getting
+ * that wrong in either direction is bad: treat every "a" as a code and the test fails on
+ * correct scenarios; treat none of them as codes and an ATIS letter could go undisclosed
+ * exactly when it is Alpha. So "a" and "i" only count as codes in an unambiguous context.
+ *
+ * @param {string} normalizedText
+ * @returns {{kind: string, value: string, what: string}[]}
+ */
+function requiredFacts(normalizedText) {
+  const facts = new Map();
+  const add = (kind, value, what) => facts.set(`${kind}:${value}`, { kind, value, what });
+
+  for (const number of normalizedText.match(/\d+(?:\.\d+)?/g) ?? []) {
+    add('number', number, number);
+  }
+
+  const tokens = normalizedText.split(' ');
+  tokens.forEach((token, i) => {
+    if (!/^[a-z]$/.test(token)) return;
+    const previous = tokens[i - 1];
+    // "a" and "i" are also English words. Only count them where a code is unambiguous.
+    const isEnglishWord = token === 'a' || token === 'i';
+    if (isEnglishWord && previous !== 'information') return;
+    add(
+      'letter',
+      token,
+      `the letter "${token}"${previous ? ` (after "${previous}")` : ''}`,
+    );
+  });
+
+  return [...facts.values()];
+}
+
+/**
+ * Numbers may appear anywhere in the visible text, but a letter code has to be matched as
+ * a whole token — otherwise the "b" in "inbound" would satisfy a required "Bravo".
+ */
+function factIsVisible(fact, visible) {
+  if (fact.kind === 'number') return visible.includes(fact.value);
+  return visible.split(' ').includes(fact.value);
+}
+
+/**
+ * The disclosure helper is tested directly rather than only through templates.
+ *
+ * Going through templates is not enough: the scenario prose happens to contain a
+ * standalone "a" and the word "Bravo" several times, so a broken rule can pass by
+ * accident on today's content and only start lying later. These assert the contract.
+ */
+describe('requiredFacts', () => {
+  const values = (text) =>
+    requiredFacts(normalize(text)).map((f) => `${f.kind}:${f.value}`);
+
+  it('treats a letter after "information" as an ATIS code', () => {
+    expect(values('inbound with information bravo')).toContain('letter:b');
+  });
+
+  it('treats an ambiguous "a" after "information" as a code, not an article', () => {
+    // Normalization turns "information Alpha" into "information a". If this were
+    // skipped as an article, an undisclosed Alpha would sail through.
+    expect(values('with information alpha')).toContain('letter:a');
+  });
+
+  it('does NOT treat the English article "a" as a code', () => {
+    // "report a two mile final" — the "a" here is a word, not a phonetic letter.
+    expect(values('report a two mile final')).not.toContain('letter:a');
+  });
+
+  it('does NOT treat the pronoun "I" as a code', () => {
+    expect(values('I have the traffic')).not.toContain('letter:i');
+  });
+
+  it('treats a letter code in other positions as a fact', () => {
+    expect(values('cleared into the bravo')).toContain('letter:b');
+  });
+
+  it('collects numbers, including decimals and multi-digit runs', () => {
+    const found = values('cessna 12345 runway 17L at 7,500 on 121.3');
+    expect(found).toContain('number:12345');
+    expect(found).toContain('number:17');
+    expect(found).toContain('number:7500');
+    expect(found).toContain('number:121.3');
+  });
+
+  it('finds nothing to disclose in a call made purely of radio vocabulary', () => {
+    expect(values('ready to taxi for departure')).toEqual([]);
+  });
+});
+
+describe('factIsVisible', () => {
+  const letter = (v) => ({ kind: 'letter', value: v, what: v });
+  const number = (v) => ({ kind: 'number', value: v, what: v });
+
+  it('matches a letter only as a whole token', () => {
+    // Without this, the "b" inside "inbound" would satisfy a required Bravo.
+    expect(factIsVisible(letter('b'), normalize('inbound for landing'))).toBe(false);
+    expect(factIsVisible(letter('b'), normalize('information bravo'))).toBe(true);
+  });
+
+  it('matches a number anywhere, since it may be embedded in a longer phrase', () => {
+    expect(factIsVisible(number('17'), normalize('runway 17L'))).toBe(true);
+    expect(factIsVisible(number('7500'), normalize('at 7,500 inbound'))).toBe(true);
+    expect(factIsVisible(number('4500'), normalize('at 7,500 inbound'))).toBe(false);
+  });
+});
+
 describe('scenario data', () => {
   it('has at least one airport of every class the templates ask for', () => {
     const available = new Set(airports.map((a) => a.class));
@@ -162,12 +279,14 @@ describe('every fact a correct call needs was disclosed to the student', () => {
         );
         const required = normalize(scenario.modelAnswer);
 
-        const numbersInAnswer = [...new Set(required.match(/\d+(?:\.\d+)?/g) ?? [])];
-        const undisclosed = numbersInAnswer.filter((n) => !visible.includes(n));
+        const undisclosed = requiredFacts(required).filter(
+          (fact) => !factIsVisible(fact, visible),
+        );
 
         if (undisclosed.length > 0) {
           throw new Error(
-            `seed ${seed} — ${scenario.id} requires ${undisclosed.join(', ')} but never revealed it.\n` +
+            `seed ${seed} — ${scenario.id} requires ${undisclosed.map((f) => f.what).join(', ')} ` +
+              'but never revealed it.\n' +
               `  shown to student: ${visible}\n` +
               `  model answer:     ${required}`,
           );
