@@ -1,0 +1,32 @@
+# Code owners for ppl-radio-practice.
+#
+# Last matching rule wins, so the catch-all goes first and the specific
+# paths below it. Every rule currently resolves to the same person; the
+# path rules exist to mark which areas carry real risk, and so that adding
+# a collaborator later is a one-line edit rather than a re-derivation.
+
+* @anthonyfelts
+
+# Correctness core. normalize.js decides whether two spellings of the same
+# spoken call converge, and grading.js decides whether a student passed.
+# A subtle change here fails a student who was right, and does it silently.
+# Scenario templates carry the same risk: the situation, elements, and model
+# answer all have to come from one random draw or they drift apart.
+/src/normalize.js  @anthonyfelts
+/src/grading.js    @anthonyfelts
+/src/scenarios/    @anthonyfelts
+
+# Hand-written aviation content. Phrasing has correct answers; a
+# plausible-sounding matcher that is subtly wrong is worse than a missing one.
+/data/             @anthonyfelts
+
+# The invariants that tests enforce. Guard against regressions being merged
+# alongside the change that caused them.
+/test/             @anthonyfelts
+
+# Build, CI, and the no-runtime-dependency property. `src/` imports nothing
+# outside itself, and `rm -rf node_modules && npm run serve` must still work.
+/.github/          @anthonyfelts
+/package.json      @anthonyfelts
+/package-lock.json @anthonyfelts
+/eslint.config.js  @anthonyfelts
